@@ -3,9 +3,6 @@
 # This program is free software, licensed under the GNU General Public License v2.0 or later. See the LICENSE file.
 """Pure-Python reader for Netcad NCZ drawing files.
 
-This is a port of the web app's assets/js/ncz/ncz-parser.js. The parser scans
-the binary file for drawing blocks, reads layer and projection metadata, and
-decodes the supported geometry records into plain Python dictionaries.
 """
 
 import math

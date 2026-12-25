@@ -3,9 +3,6 @@
 # This program is free software, licensed under the GNU General Public License v2.0 or later. See the LICENSE file.
 """Coordinate reference system helpers for NCZ drawings.
 
-This is a small port of the CRS helpers in the web app's
-assets/js/nczImport.js (inferEpsg, normalizeCrsCode) and the Turkish
-projected CRS detection from assets/js/ncz/crs.js (nczProjection).
 """
 
 import math

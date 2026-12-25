@@ -3,8 +3,7 @@
 # This program is free software, licensed under the GNU General Public License v2.0 or later. See the LICENSE file.
 """Convert parsed NCZ entities to simple geometry coordinates.
 
-The geometry rules match the web app's assets/js/nczImport.js. Coordinates
-stay in the drawing's own CRS; the QGIS layer carries that CRS and lets
+Coordinates stay in the drawing's own CRS; the QGIS layer carries that CRS and lets
 QGIS/PROJ reproject the geometry for display.
 """
 
