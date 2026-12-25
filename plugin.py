@@ -507,7 +507,7 @@ def load_gpkg_layers(gpkg_path, styled_layers):
 def _group_layers(layers, group_name):
     project = QgsProject.instance()
     group = project.layerTreeRoot().addGroup(group_name)
-    for layer in reversed(layers):
+    for layer in layers:
         project.addMapLayer(layer, False)
         node = QgsLayerTreeLayer(layer)
         if layer.geometryType() == Qgis.GeometryType.Polygon:
