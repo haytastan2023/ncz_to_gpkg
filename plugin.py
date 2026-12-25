@@ -76,9 +76,10 @@ TIN_LAYER_TYPES = {
     "TIN-Point": ("Point", False),
 }
 TIN_LAYER_NAME = "UCGEN_MODEL"
-# Sheet-frame layers and the TIN triangles stay in the Polygon layer but
-# start unchecked.
-UNCHECKED_POLYGON_LAYERS = {"PINDEX_1000", "CIZPEN", TIN_LAYER_NAME}
+# Sheet-frame layers stay in the Polygon layer but start unchecked. TIN
+# triangles are no longer duplicated there; they live only in the dedicated
+# TIN layers, which render by default.
+UNCHECKED_POLYGON_LAYERS = {"PINDEX_1000", "CIZPEN"}
 
 _FALLBACK_CRS_GROUPS = (
     ("TUREF / TM", 5253, 6),
@@ -301,6 +302,10 @@ def build_layers(parsed, epsg, stem, categories=None):
     for entity in entities:
         layer_code = entity.get("layer_code") or 0
         if drop_frame and layer_code == 0:
+            continue
+        # UCGEN_MODEL features are handled by the dedicated TIN layers, so
+        # they must not also be duplicated in the Point/Polygon layers.
+        if _is_tin_entity(entity):
             continue
         geom = entity_geometry(entity)
         if geom is None:
