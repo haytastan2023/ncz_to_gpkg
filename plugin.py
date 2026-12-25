@@ -390,6 +390,8 @@ def build_layers(parsed, epsg, stem, categories=None):
         provider.addFeatures(features)
         layer.updateExtents()
         is_text = category == "Text-Point"
+        # Only the mixed Polygon layer carries sheet frames and reference
+        # triangles that start hidden; dedicated TIN layers render by default.
         _apply_categorized_style(
             layer, geometry_type, styles, is_text, category == "Polygon"
         )
