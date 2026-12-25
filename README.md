@@ -1,4 +1,4 @@
-# ncz_to_gpkg
+# NCZ to GPKG (a QGIS 4.xx plugin with multi-language)
 name=NCZ to GPKG
 
 qgisMinimumVersion=4.0
