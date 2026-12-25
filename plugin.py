@@ -90,10 +90,11 @@ _FALLBACK_CRS_GROUPS = (
 
 def _fallback_crs_labels():
     labels = ["EPSG:4326 - WGS 84"]
-    for title, base, degree in _FALLBACK_CRS_GROUPS:
-        for index, meridian in enumerate(MERIDIANS):
-            code = base + index
-            labels.append(f"EPSG:{code} - {title}{meridian} ({degree} degree)")
+    labels.extend(
+        f"EPSG:{base + index} - {title}{meridian} ({degree} degree)"
+        for title, base, degree in _FALLBACK_CRS_GROUPS
+        for index, meridian in enumerate(MERIDIANS)
+    )
     labels.append("EPSG:3857 - WGS 84 / Pseudo-Mercator")
     return labels
 
