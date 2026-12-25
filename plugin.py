@@ -536,10 +536,13 @@ def _zoom_to_layers(iface, layers):
         if rect.isEmpty():
             continue
         if layer.crs() != dest_crs:
+            transform_failed = False
             try:
                 transform = QgsCoordinateTransform(layer.crs(), dest_crs, context)
                 rect = transform.transformBoundingBox(rect)
             except Exception:
+                transform_failed = True
+            if transform_failed:
                 continue
         if combined is None:
             combined = rect
