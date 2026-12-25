@@ -20,8 +20,8 @@ MERIDIANS = [27, 30, 33, 36, 39, 42, 45]
 
 def normalize_crs_code(value):
     """Return the EPSG digits from "EPSG:5256" / "5256", or ""."""
-    match = re.match(
-        r"^(?:EPSG:)?(\d{4,6})$", str(value or "").strip(), re.IGNORECASE
+    match = re.fullmatch(
+        r"(?:EPSG:)?(\d{4,6})", str(value or "").strip(), re.IGNORECASE
     )
     return match.group(1) if match else ""
 

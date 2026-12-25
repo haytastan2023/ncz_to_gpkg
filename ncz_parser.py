@@ -125,19 +125,17 @@ def parse_ncz(buffer):
         )
 
     def read_epsg(base, max_length):
-        for index in range(max(0, max_length - 3)):
-            start = base + index
-            if start + 2 >= length:
-                break
-            if u8(start) != 83 or u8(start + 1) != 82 or u8(start + 2) != 83:
-                continue
-            value = ""
-            position = start
-            while position < length and u8(position) != 62:
-                value += text(position, 1) or "\0"
-                position += 1
-            return value.replace("SRS:", "").replace('"', "")
-        return ""
+        haystack = data[base : min(base + max_length, length)]
+        found = haystack.find(b"SRS")
+        if found < 0:
+            return ""
+        position = base + found
+        value = []
+        while position < length and u8(position) != 62:
+            value.append(text(position, 1) or "\0")
+            position += 1
+        return "".join(value).replace("SRS:", "").replace('"', "")
+
 
     def apply_metadata(block):
         kind = block["kind"]
@@ -243,23 +241,27 @@ def parse_ncz(buffer):
                 apply_metadata(block)
             position += size + 1
 
-    def layer_name(code):
+    def _layer_value(values, code, transform=None):
         for candidate in (code, code - 1):
-            if 0 <= candidate < len(metadata["layer_names"]):
-                return metadata["layer_names"][candidate]
-        return ""
+            if 0 <= candidate < len(values):
+                value = values[candidate]
+                return transform(value) if transform is not None else value
+        return None
+
+    def layer_name(code):
+        value = _layer_value(metadata["layer_names"], code)
+        return value if value is not None else ""
 
     def layer_color(code):
-        for candidate in (code, code - 1):
-            if 0 <= candidate < len(metadata["layer_colors"]):
-                value = metadata["layer_colors"][candidate]
-                red = (value >> 16) & 255
-                green = (value >> 8) & 255
-                blue = value & 255
-                if red == 0 and green == 0 and blue <= 1:
-                    return color_argb(0, 0, 0)
-                return value
-        return None
+        value = _layer_value(metadata["layer_colors"], code)
+        if value is None:
+            return None
+        red = (value >> 16) & 255
+        green = (value >> 8) & 255
+        blue = value & 255
+        if red == 0 and green == 0 and blue <= 1:
+            return color_argb(0, 0, 0)
+        return value
 
     def resolve_color(layer, code):
         if code == 1:
@@ -271,11 +273,10 @@ def parse_ncz(buffer):
         return None
 
     def layer_width(code):
-        for candidate in (code, code - 1):
-            if 0 <= candidate < len(metadata["layer_widths"]):
-                width = metadata["layer_widths"][candidate]
-                return width if width > 0 else None
-        return None
+        value = _layer_value(metadata["layer_widths"], code)
+        if value is None or value <= 0:
+            return None
+        return value
 
     def base_entity(record, kind, coordinates, extra=None):
         color = resolve_color(record["layer"], u8(record["base"] + 37))
