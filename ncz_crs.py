@@ -58,8 +58,12 @@ def _median(values):
 
 
 def _ellipsoid_name(semi_major, semi_minor, datum_code):
-    # Match the axes stored in the NCZ file first. Use the datum only when the
-    # file has no usable axes.
+    # ITRF and WGS 84 have almost equal axes, so the datum code stored in the
+    # file settles them. ED50 and unknown datums use the stored axes.
+    if datum_code == 1:
+        return "GRS 1980"
+    if datum_code == 0:
+        return "WGS 84"
     best_name = None
     best_difference = None
     for name, axis_a, axis_b in ELLIPSOIDS:
