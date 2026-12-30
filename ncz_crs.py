@@ -58,9 +58,18 @@ def _median(values):
 
 
 def _ellipsoid_name(semi_major, semi_minor, datum_code):
+    # Match the axes stored in the NCZ file first. Use the datum only when the
+    # file has no usable axes.
+    best_name = None
+    best_difference = None
     for name, axis_a, axis_b in ELLIPSOIDS:
-        if abs(semi_major - axis_a) < 1.0 and abs(semi_minor - axis_b) < 0.01:
-            return name
+        difference = abs(semi_minor - axis_b)
+        if abs(semi_major - axis_a) < 1.0 and difference < 0.01:
+            if best_difference is None or difference < best_difference:
+                best_name = name
+                best_difference = difference
+    if best_name:
+        return best_name
     return ELLIPSOID_BY_DATUM.get(datum_code, "Unknown")
 
 
