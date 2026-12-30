@@ -60,20 +60,15 @@ def _median(values):
 def _ellipsoid_name(semi_major, semi_minor, datum_code):
     # ITRF and WGS 84 have almost equal axes, so the datum code stored in the
     # file settles them. ED50 and unknown datums use the stored axes.
-    if datum_code == 1:
-        return "GRS 1980"
-    if datum_code == 0:
-        return "WGS 84"
-    best_name = None
-    best_difference = None
-    for name, axis_a, axis_b in ELLIPSOIDS:
-        difference = abs(semi_minor - axis_b)
-        if abs(semi_major - axis_a) < 1.0 and difference < 0.01:
-            if best_difference is None or difference < best_difference:
-                best_name = name
-                best_difference = difference
-    if best_name:
-        return best_name
+    if datum_code in (0, 1):
+        return ELLIPSOID_BY_DATUM[datum_code]
+    matches = [
+        (abs(semi_minor - axis_b), name)
+        for name, axis_a, axis_b in ELLIPSOIDS
+        if abs(semi_major - axis_a) < 1.0 and abs(semi_minor - axis_b) < 0.01
+    ]
+    if matches:
+        return min(matches)[1]
     return ELLIPSOID_BY_DATUM.get(datum_code, "Unknown")
 
 
