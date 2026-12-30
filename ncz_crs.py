@@ -19,7 +19,7 @@ MERIDIANS = [27, 30, 33, 36, 39, 42, 45]
 
 DATUM_NAMES = {0: "WGS-84", 1: "ITRF", 4: "ED50", 254: "ED50-HGK"}
 PROJECTION_NAMES = {0: "WGS 84", 1: "TUREF", 4: "ED50", 254: "ED50"}
-ZONE_WIDTHS = {1: "Geographic", 2: "6 degree", 3: "3 degree"}
+ZONE_WIDTHS = {1: "geographic", 2: "degree_6", 3: "degree_3"}
 ELLIPSOIDS = (
     ("INTERNATIONAL", 6378388.0, 6356911.9461279465),
     ("GRS 1980", 6378137.0, 6356752.314140356),
@@ -69,38 +69,34 @@ def _ellipsoid_name(semi_major, semi_minor, datum_code):
     ]
     if matches:
         return min(matches)[1]
-    return ELLIPSOID_BY_DATUM.get(datum_code, "Unknown")
+    return ELLIPSOID_BY_DATUM.get(datum_code)
 
 
-def ncz_info_lines(parsed, epsg):
+def ncz_info_lines(parsed, epsg, texts):
     """Return the NCZ version and CRS info as display lines."""
+    unknown = texts["unknown"]
     version = str(parsed.get("version_name") or "").strip()
-    if version:
-        parts = version.split(".")
-        if len(parts) > 2:
-            version = ".".join(parts[:2])
-    else:
-        version = "Unknown"
+    version = ".".join(version.split(".")[:2]) or unknown
     datum_code = parsed.get("datum_code")
     projection_code = parsed.get("projection_code")
-    datum = DATUM_NAMES.get(datum_code, "Unknown")
+    datum = DATUM_NAMES.get(datum_code, unknown)
     ellipsoid = _ellipsoid_name(
         float(parsed.get("semi_major") or 0),
         float(parsed.get("semi_minor") or 0),
         datum_code,
-    )
-    projection = PROJECTION_NAMES.get(datum_code, "Unknown")
-    zone_width = ZONE_WIDTHS.get(projection_code, "Unknown")
+    ) or unknown
+    projection = PROJECTION_NAMES.get(datum_code, unknown)
+    zone_width = texts.get(ZONE_WIDTHS.get(projection_code), unknown)
     central_meridian = int(parsed.get("central_meridian") or 0)
-    central_text = str(central_meridian) if central_meridian > 0 else "Unknown"
-    epsg_code = normalize_crs_code(epsg) or "Unknown"
+    central_text = str(central_meridian) if central_meridian > 0 else unknown
+    epsg_code = normalize_crs_code(epsg) or unknown
     return [
-        f"NCZ Version: {version}",
-        f"Datum: {datum}",
-        f"Elipsoid: {ellipsoid}",
-        f"Projection: {projection}",
-        f"Central Median: {central_text}",
-        f"Zone width: {zone_width}",
+        f"{texts['version']}: {version}",
+        f"{texts['datum']}: {datum}",
+        f"{texts['ellipsoid']}: {ellipsoid}",
+        f"{texts['projection']}: {projection}",
+        f"{texts['central_meridian']}: {central_text}",
+        f"{texts['zone_width']}: {zone_width}",
         f"EPSG: {epsg_code}",
     ]
 

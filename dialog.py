@@ -71,6 +71,18 @@ TRANSLATIONS = {
         "cancel": "Cancel",
         "close": "Close",
         "ncz_info": "NCZ info",
+        "info": {
+            "version": "NCZ Version",
+            "datum": "Datum",
+            "ellipsoid": "Elipsoid",
+            "projection": "Projection",
+            "central_meridian": "Central Median",
+            "zone_width": "Zone width",
+            "geographic": "Geographic",
+            "degree_6": "6 degree",
+            "degree_3": "3 degree",
+            "unknown": "Unknown",
+        },
         "convert": "Convert",
         "display": "Convert and Display",
         "checks": {
@@ -119,6 +131,18 @@ TRANSLATIONS = {
         "cancel": "İptal",
         "close": "Kapat",
         "ncz_info": "NCZ bilgisi",
+        "info": {
+            "version": "NCZ Sürümü",
+            "datum": "Datum",
+            "ellipsoid": "Elipsoit",
+            "projection": "Projeksiyon",
+            "central_meridian": "Merkez Boylam",
+            "zone_width": "Dilim Genişliği",
+            "geographic": "Coğrafi",
+            "degree_6": "6 derece",
+            "degree_3": "3 derece",
+            "unknown": "Bilinmiyor",
+        },
         "convert": "Dönüştür",
         "display": "Dönüştür ve Göster",
         "checks": {
@@ -173,6 +197,18 @@ TRANSLATIONS = {
         "cancel": "Abbrechen",
         "close": "Schließen",
         "ncz_info": "NCZ-Info",
+        "info": {
+            "version": "NCZ-Version",
+            "datum": "Datum",
+            "ellipsoid": "Ellipsoid",
+            "projection": "Projektion",
+            "central_meridian": "Zentraler Meridian",
+            "zone_width": "Zonenbreite",
+            "geographic": "Geografisch",
+            "degree_6": "6 Grad",
+            "degree_3": "3 Grad",
+            "unknown": "Unbekannt",
+        },
         "convert": "Konvertieren",
         "display": "Konvertieren und Anzeigen",
         "checks": {
@@ -225,6 +261,18 @@ TRANSLATIONS = {
         "cancel": "Отмена",
         "close": "Закрыть",
         "ncz_info": "О NCZ",
+        "info": {
+            "version": "Версия NCZ",
+            "datum": "Датум",
+            "ellipsoid": "Эллипсоид",
+            "projection": "Проекция",
+            "central_meridian": "Центральный меридиан",
+            "zone_width": "Ширина зоны",
+            "geographic": "Географическая",
+            "degree_6": "6 градусов",
+            "degree_3": "3 градуса",
+            "unknown": "Неизвестно",
+        },
         "convert": "Создать GPKG",
         "display": "Создать и показать",
         "checks": {
@@ -278,6 +326,18 @@ TRANSLATIONS = {
         "cancel": "キャンセル",
         "close": "閉じる",
         "ncz_info": "NCZ 情報",
+        "info": {
+            "version": "NCZ バージョン",
+            "datum": "測地系",
+            "ellipsoid": "楕円体",
+            "projection": "投影法",
+            "central_meridian": "中央経線",
+            "zone_width": "ゾーン幅",
+            "geographic": "地理座標",
+            "degree_6": "6 度",
+            "degree_3": "3 度",
+            "unknown": "不明",
+        },
         "convert": "変換",
         "display": "変換して表示",
         "checks": {
@@ -330,6 +390,18 @@ TRANSLATIONS = {
         "cancel": "إلغاء",
         "close": "إغلاق",
         "ncz_info": "معلومات NCZ",
+        "info": {
+            "version": "إصدار NCZ",
+            "datum": "المرجع الجيوديسي",
+            "ellipsoid": "المجسم الإهليلجي",
+            "projection": "الإسقاط",
+            "central_meridian": "خط الطول المركزي",
+            "zone_width": "عرض النطاق",
+            "geographic": "جغرافي",
+            "degree_6": "6 درجات",
+            "degree_3": "3 درجات",
+            "unknown": "غير معروف",
+        },
         "convert": "تحويل",
         "display": "تحويل وعرض",
         "checks": {
@@ -628,7 +700,7 @@ class NczConvertDialog(QDialog):
         info_layout = QVBoxLayout(info)
         info_layout.setContentsMargins(28, 22, 28, 22)
         info_layout.setSpacing(8)
-        for line in ncz_info_lines(parsed, epsg):
+        for line in ncz_info_lines(parsed, epsg, texts["info"]):
             label = QLabel(line)
             label.setObjectName("subtitle")
             info_layout.addWidget(label)
