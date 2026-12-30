@@ -17,6 +17,21 @@ TURKISH_PROJECTED_CODES = (
 
 MERIDIANS = [27, 30, 33, 36, 39, 42, 45]
 
+DATUM_NAMES = {0: "WGS-84", 1: "ITRF", 4: "ED50", 254: "ED50-HGK"}
+PROJECTION_NAMES = {0: "WGS 84", 1: "TUREF", 4: "ED50", 254: "ED50"}
+ZONE_WIDTHS = {1: "Geographic", 2: "6 degree", 3: "3 degree"}
+ELLIPSOIDS = (
+    ("INTERNATIONAL", 6378388.0, 6356911.9461279465),
+    ("GRS 1980", 6378137.0, 6356752.314140356),
+    ("WGS 84", 6378137.0, 6356752.314245179),
+)
+ELLIPSOID_BY_DATUM = {
+    0: "WGS 84",
+    1: "GRS 1980",
+    4: "INTERNATIONAL",
+    254: "INTERNATIONAL",
+}
+
 
 def normalize_crs_code(value):
     """Return the EPSG digits from "EPSG:5256" / "5256", or ""."""
@@ -40,6 +55,46 @@ def _median(values):
     if len(values) % 2:
         return values[middle]
     return (values[middle - 1] + values[middle]) / 2
+
+
+def _ellipsoid_name(semi_major, semi_minor, datum_code):
+    for name, axis_a, axis_b in ELLIPSOIDS:
+        if abs(semi_major - axis_a) < 1.0 and abs(semi_minor - axis_b) < 0.01:
+            return name
+    return ELLIPSOID_BY_DATUM.get(datum_code, "Unknown")
+
+
+def ncz_info_lines(parsed, epsg):
+    """Return the NCZ version and CRS info as display lines."""
+    version = str(parsed.get("version_name") or "").strip()
+    if version:
+        parts = version.split(".")
+        if len(parts) > 2:
+            version = ".".join(parts[:2])
+    else:
+        version = "Unknown"
+    datum_code = parsed.get("datum_code")
+    projection_code = parsed.get("projection_code")
+    datum = DATUM_NAMES.get(datum_code, "Unknown")
+    ellipsoid = _ellipsoid_name(
+        float(parsed.get("semi_major") or 0),
+        float(parsed.get("semi_minor") or 0),
+        datum_code,
+    )
+    projection = PROJECTION_NAMES.get(datum_code, "Unknown")
+    zone_width = ZONE_WIDTHS.get(projection_code, "Unknown")
+    central_meridian = int(parsed.get("central_meridian") or 0)
+    central_text = str(central_meridian) if central_meridian > 0 else "Unknown"
+    epsg_code = normalize_crs_code(epsg) or "Unknown"
+    return [
+        f"NCZ Version: {version}",
+        f"Datum: {datum}",
+        f"Elipsoid: {ellipsoid}",
+        f"Projection: {projection}",
+        f"Central Median: {central_text}",
+        f"Zone width: {zone_width}",
+        f"EPSG: {epsg_code}",
+    ]
 
 
 def infer_epsg(projection_text, entities):

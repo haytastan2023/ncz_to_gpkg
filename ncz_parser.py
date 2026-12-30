@@ -34,6 +34,11 @@ def parse_ncz(buffer):
         "layer_widths": [],
         "version_name": "",
         "projection_text": "",
+        "projection_code": None,
+        "datum_code": None,
+        "central_meridian": 0,
+        "semi_major": 0.0,
+        "semi_minor": 0.0,
         "epsg": "",
     }
     records = []
@@ -164,6 +169,24 @@ def parse_ncz(buffer):
             if offset + 21 < length:
                 projections = {1: "Geographic", 2: "6", 3: "3"}
                 datums = {0: "WGS-84", 1: "ITRF", 4: "ED50", 254: "ED50-HGK"}
+                metadata["projection_code"] = u8(offset + 16)
+                metadata["datum_code"] = u8(offset + 17)
+                metadata["central_meridian"] = int(u8(offset + 21))
+                if offset + 25 <= length:
+                    metadata["central_meridian"] = struct.unpack_from(
+                        "<i", data, offset + 21
+                    )[0]
+                if offset + 65 <= length and metadata["central_meridian"] <= 0:
+                    dom = f64(offset + 57)
+                    if math.isfinite(dom) and dom > 0:
+                        metadata["central_meridian"] = _js_round(dom / 1000000)
+                if offset + 41 <= length:
+                    semi_major = f64(offset + 25)
+                    semi_minor = f64(offset + 33)
+                    if math.isfinite(semi_major):
+                        metadata["semi_major"] = semi_major
+                    if math.isfinite(semi_minor):
+                        metadata["semi_minor"] = semi_minor
                 metadata["projection_text"] = (
                     f"{datums.get(u8(offset + 17), 'Undefined')} / "
                     f"{projections.get(u8(offset + 16), 'Undefined')} / "
@@ -915,6 +938,11 @@ def parse_ncz(buffer):
         "version_name": metadata["version_name"],
         "epsg": metadata["epsg"],
         "projection_text": metadata["projection_text"],
+        "projection_code": metadata["projection_code"],
+        "datum_code": metadata["datum_code"],
+        "central_meridian": metadata["central_meridian"],
+        "semi_major": metadata["semi_major"],
+        "semi_minor": metadata["semi_minor"],
         "unsupported_geometry_types": unsupported,
         "parser_backend": "python",
     }

@@ -23,6 +23,7 @@ from qgis.PyQt.QtWidgets import (
     QVBoxLayout,
 )
 
+from .ncz_crs import ncz_info_lines
 from .plugin import (
     _group_layers,
     _zoom_to_layers,
@@ -68,6 +69,8 @@ TRANSLATIONS = {
         "output_button": "Select output GPKG file",
         "output_placeholder": "Output GPKG file here",
         "cancel": "Cancel",
+        "close": "Close",
+        "ncz_info": "NCZ info",
         "convert": "Convert",
         "display": "Convert and Display",
         "checks": {
@@ -114,6 +117,8 @@ TRANSLATIONS = {
         "output_button": "Çıktı GPKG dosyasını seç",
         "output_placeholder": "Çıktı GPKG dosyası buraya",
         "cancel": "İptal",
+        "close": "Kapat",
+        "ncz_info": "NCZ bilgisi",
         "convert": "Dönüştür",
         "display": "Dönüştür ve Göster",
         "checks": {
@@ -166,6 +171,8 @@ TRANSLATIONS = {
         "output_button": "Ausgabe-GPKG-Datei auswählen",
         "output_placeholder": "Ausgabe-GPKG-Datei hier",
         "cancel": "Abbrechen",
+        "close": "Schließen",
+        "ncz_info": "NCZ-Info",
         "convert": "Konvertieren",
         "display": "Konvertieren und Anzeigen",
         "checks": {
@@ -216,6 +223,8 @@ TRANSLATIONS = {
         "output_button": "Выбрать выходной файл GPKG",
         "output_placeholder": "Выходной файл GPKG",
         "cancel": "Отмена",
+        "close": "Закрыть",
+        "ncz_info": "О NCZ",
         "convert": "Создать GPKG",
         "display": "Создать и показать",
         "checks": {
@@ -267,6 +276,8 @@ TRANSLATIONS = {
         "output_button": "出力 GPKG ファイルを選択",
         "output_placeholder": "出力 GPKG ファイル",
         "cancel": "キャンセル",
+        "close": "閉じる",
+        "ncz_info": "NCZ 情報",
         "convert": "変換",
         "display": "変換して表示",
         "checks": {
@@ -317,6 +328,8 @@ TRANSLATIONS = {
         "output_button": "اختر ملف GPKG للإخراج",
         "output_placeholder": "ملف GPKG للإخراج",
         "cancel": "إلغاء",
+        "close": "إغلاق",
+        "ncz_info": "معلومات NCZ",
         "convert": "تحويل",
         "display": "تحويل وعرض",
         "checks": {
@@ -545,11 +558,18 @@ class NczConvertDialog(QDialog):
         buttons.setSpacing(16)
         self.cancel_button = QPushButton()
         self.cancel_button.clicked.connect(self.reject)
+        self.ncz_info_button = QPushButton()
+        self.ncz_info_button.clicked.connect(self._show_ncz_info)
         self.convert_button = QPushButton()
         self.convert_button.clicked.connect(lambda: self._convert(False))
         self.display_button = QPushButton()
         self.display_button.clicked.connect(lambda: self._convert(True))
-        for button in (self.cancel_button, self.convert_button, self.display_button):
+        for button in (
+            self.cancel_button,
+            self.ncz_info_button,
+            self.convert_button,
+            self.display_button,
+        ):
             button.setMinimumHeight(50)
             buttons.addWidget(button)
         layout.addLayout(buttons)
@@ -580,8 +600,42 @@ class NczConvertDialog(QDialog):
         for key, check in self.checks.items():
             check.setText(texts["checks"][key])
         self.cancel_button.setText(texts["cancel"])
+        self.ncz_info_button.setText(texts["ncz_info"])
         self.convert_button.setText(texts["convert"])
         self.display_button.setText(texts["display"])
+
+    def _show_ncz_info(self):
+        texts = self._texts
+        input_path = self.input_edit.text().strip()
+        if not input_path:
+            self._warn(texts["select_input"])
+            return
+        if not os.path.isfile(input_path):
+            self._warn(texts["input_not_found"].format(path=input_path))
+            return
+        try:
+            parsed, epsg, _stem = load_source(input_path)
+        except Exception as exc:  # show the failure to the user
+            self._critical(
+                texts["read_failed"].format(
+                    name=os.path.basename(input_path), error=exc
+                )
+            )
+            return
+        info = QDialog(self)
+        info.setWindowTitle(texts["ncz_info"])
+        info.setStyleSheet(STYLE_SHEET)
+        info_layout = QVBoxLayout(info)
+        info_layout.setContentsMargins(28, 22, 28, 22)
+        info_layout.setSpacing(8)
+        for line in ncz_info_lines(parsed, epsg):
+            label = QLabel(line)
+            label.setObjectName("subtitle")
+            info_layout.addWidget(label)
+        close_button = QPushButton(texts["close"])
+        close_button.clicked.connect(info.accept)
+        info_layout.addWidget(close_button, 0, Qt.AlignmentFlag.AlignRight)
+        info.exec()
 
     def _open_website(self):
         QDesktopServices.openUrl(QUrl(WEBSITE_URL))
