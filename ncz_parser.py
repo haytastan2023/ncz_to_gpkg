@@ -131,15 +131,15 @@ def parse_ncz(buffer):
 
     def read_epsg(base, max_length):
         haystack = data[base : min(base + max_length, length)]
-        found = haystack.find(b"SRS")
-        if found < 0:
+        start_tag = haystack.find(b"<SRS>")
+        if start_tag < 0:
             return ""
-        position = base + found
+        position = base + start_tag + 5
         value = []
-        while position < length and u8(position) != 62:
+        while position < length and u8(position) != 60:
             value.append(text(position, 1) or "\0")
             position += 1
-        return "".join(value).replace("SRS:", "").replace('"', "")
+        return "".join(value).strip()
 
 
     def apply_metadata(block):
