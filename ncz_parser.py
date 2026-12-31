@@ -736,7 +736,7 @@ def parse_ncz(buffer):
                     position += 18
                     continue
                 bad_streak = 0
-                nxt = point(a, b)
+                nxt = point(a, b, z)
                 previous = coordinates[-1] if coordinates else None
                 if (
                     previous is None
@@ -820,8 +820,8 @@ def parse_ncz(buffer):
                 )
 
             a = vertex(8, 16, 24)
-            b = vertex(86, 94)
-            c = vertex(106, 114)
+            b = vertex(86, 94, 102)
+            c = vertex(106, 114, 122)
             if a is None or b is None or c is None:
                 return None
             cross = (b["x"] - a["x"]) * (c["y"] - a["y"]) - (

@@ -47,12 +47,12 @@ def entity_geometry(entity, keep_z=False):
     """Return (geometry_type, coordinates) or None.
 
     geometry_type is "Point", "LineString" or "Polygon".
-    - Point: (x, y)
-    - LineString: [(x, y), ...]
-    - Polygon: [[(x, y), ...]] (one closed ring)
+    - Point: (x, y) or (x, y, z) with keep_z=True
+    - LineString: [(x, y), ...] or [(x, y, z), ...] with keep_z=True
+    - Polygon: [[(x, y), ...]] or [[(x, y, z), ...]] with keep_z=True (one closed ring)
 
-    With keep_z=True a Polygon ring keeps the NCZ vertex heights:
-    [[(x, y, z), ...]]. All other geometry stays 2D.
+    With keep_z=True point, line and polygon geometries keep the NCZ vertex
+    heights. Arc and circle geometry stays 2D.
     """
     kind = entity.get("geometry_kind")
     raw = []
@@ -70,7 +70,7 @@ def entity_geometry(entity, keep_z=False):
         return None
 
     if kind in ("Point", "Text", "Symbol", "Block"):
-        return "Point", raw[0][:2]
+        return "Point", raw[0][:3] if keep_z else raw[0][:2]
     if kind == "Arc":
         line = _sample_arc(
             raw[0][:2],
@@ -86,9 +86,11 @@ def entity_geometry(entity, keep_z=False):
         )
         return ("Polygon", [_close_ring(ring)]) if ring else None
     if kind in ("Line", "Polyline"):
-        return (
-            ("LineString", [(x, y) for x, y, _ in raw]) if len(raw) >= 2 else None
-        )
+        if len(raw) < 2:
+            return None
+        if keep_z:
+            return "LineString", list(raw)
+        return "LineString", [(x, y) for x, y, _ in raw]
     if kind in ("Polygon", "Triangle", "MapSheet", "SmartObject"):
         if len(raw) < 3:
             return None

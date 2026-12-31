@@ -49,10 +49,10 @@ LANGUAGES = (
 )
 LANGUAGE_SETTINGS_KEY = "ncz_to_gpkg/language"
 CATEGORY_KEYS = (
-    "Point",
-    "Line",
-    "Polygon",
-    "Text-Point",
+    "Point3D",
+    "Line3D",
+    "Polygon3D",
+    "TextPoint3D",
     "TIN-PolygonZ",
     "TIN-PointZ",
     "TIN-Point",
@@ -86,10 +86,12 @@ TRANSLATIONS = {
         "convert": "Convert",
         "display": "Convert and Display",
         "checks": {
-            "Point": "Convert POINT graphics to a *-Point layer",
-            "Line": "Convert LINE graphics to a *-Line layer",
-            "Polygon": "Convert POLYGON graphics to a *-Polygon layer",
-            "Text-Point": "Convert TEXT graphics to a *-Text-Point layer",
+            "Point3D": "Convert POINT graphics to a *-Point3D layer (PointZ)",
+            "Line3D": "Convert LINE graphics to a *-Line3D layer (LineZ)",
+            "Polygon3D": "Convert POLYGON graphics to a *-Polygon3D layer (PolygonZ)",
+            "TextPoint3D": (
+                "Convert TEXT graphics to a *-TextPoint3D layer (TextPointZ)"
+            ),
             "TIN-PolygonZ": (
                 "Convert TIN graphics to a *-TIN-PolygonZ layer (3D PolygonZ)"
             ),
@@ -146,10 +148,18 @@ TRANSLATIONS = {
         "convert": "Dönüştür",
         "display": "Dönüştür ve Göster",
         "checks": {
-            "Point": "POINT grafiklerini *-Point katmanına dönüştür",
-            "Line": "LINE grafiklerini *-Line katmanına dönüştür",
-            "Polygon": "POLYGON grafiklerini *-Polygon katmanına dönüştür",
-            "Text-Point": "TEXT grafiklerini *-Text-Point katmanına dönüştür",
+            "Point3D": (
+                "POINT grafiklerini *-Point3D katmanına dönüştür (PointZ)"
+            ),
+            "Line3D": (
+                "LINE grafiklerini *-Line3D katmanına dönüştür (LineZ)"
+            ),
+            "Polygon3D": (
+                "POLYGON grafiklerini *-Polygon3D katmanına dönüştür (PolygonZ)"
+            ),
+            "TextPoint3D": (
+                "TEXT grafiklerini *-TextPoint3D katmanına dönüştür (TextPointZ)"
+            ),
             "TIN-PolygonZ": (
                 "TIN grafiklerini *-TIN-PolygonZ katmanına dönüştür "
                 "(3D PolygonZ)"
@@ -212,10 +222,19 @@ TRANSLATIONS = {
         "convert": "Konvertieren",
         "display": "Konvertieren und Anzeigen",
         "checks": {
-            "Point": "POINT-Grafiken in eine *-Point-Ebene umwandeln",
-            "Line": "LINE-Grafiken in eine *-Line-Ebene umwandeln",
-            "Polygon": "POLYGON-Grafiken in eine *-Polygon-Ebene umwandeln",
-            "Text-Point": "TEXT-Grafiken in eine *-Text-Point-Ebene umwandeln",
+            "Point3D": (
+                "POINT-Grafiken in eine *-Point3D-Ebene umwandeln (PointZ)"
+            ),
+            "Line3D": (
+                "LINE-Grafiken in eine *-Line3D-Ebene umwandeln (LineZ)"
+            ),
+            "Polygon3D": (
+                "POLYGON-Grafiken in eine *-Polygon3D-Ebene umwandeln (PolygonZ)"
+            ),
+            "TextPoint3D": (
+                "TEXT-Grafiken in eine *-TextPoint3D-Ebene umwandeln "
+                "(TextPointZ)"
+            ),
             "TIN-PolygonZ": (
                 "TIN-Grafiken in eine *-TIN-PolygonZ-Ebene umwandeln "
                 "(3D-PolygonZ)"
@@ -276,10 +295,19 @@ TRANSLATIONS = {
         "convert": "Создать GPKG",
         "display": "Создать и показать",
         "checks": {
-            "Point": "Преобразовать графику POINT в слой *-Point",
-            "Line": "Преобразовать графику LINE в слой *-Line",
-            "Polygon": "Преобразовать графику POLYGON в слой *-Polygon",
-            "Text-Point": "Преобразовать графику TEXT в слой *-Text-Point",
+            "Point3D": (
+                "Преобразовать графику POINT в слой *-Point3D (PointZ)"
+            ),
+            "Line3D": (
+                "Преобразовать графику LINE в слой *-Line3D (LineZ)"
+            ),
+            "Polygon3D": (
+                "Преобразовать графику POLYGON в слой *-Polygon3D (PolygonZ)"
+            ),
+            "TextPoint3D": (
+                "Преобразовать графику TEXT в слой *-TextPoint3D "
+                "(TextPointZ)"
+            ),
             "TIN-PolygonZ": (
                 "Преобразовать графику TIN в слой *-TIN-PolygonZ (3D PolygonZ)"
             ),
@@ -341,10 +369,18 @@ TRANSLATIONS = {
         "convert": "変換",
         "display": "変換して表示",
         "checks": {
-            "Point": "POINT グラフィックを *-Point レイヤーに変換",
-            "Line": "LINE グラフィックを *-Line レイヤーに変換",
-            "Polygon": "POLYGON グラフィックを *-Polygon レイヤーに変換",
-            "Text-Point": "TEXT グラフィックを *-Text-Point レイヤーに変換",
+            "Point3D": (
+                "POINT グラフィックを *-Point3D レイヤーに変換（PointZ）"
+            ),
+            "Line3D": (
+                "LINE グラフィックを *-Line3D レイヤーに変換（LineZ）"
+            ),
+            "Polygon3D": (
+                "POLYGON グラフィックを *-Polygon3D レイヤーに変換（PolygonZ）"
+            ),
+            "TextPoint3D": (
+                "TEXT グラフィックを *-TextPoint3D レイヤーに変換（TextPointZ）"
+            ),
             "TIN-PolygonZ": (
                 "TIN グラフィックを *-TIN-PolygonZ レイヤーに変換（3D PolygonZ）"
             ),
@@ -405,10 +441,14 @@ TRANSLATIONS = {
         "convert": "تحويل",
         "display": "تحويل وعرض",
         "checks": {
-            "Point": "تحويل رسومات POINT إلى طبقة *-Point",
-            "Line": "تحويل رسومات LINE إلى طبقة *-Line",
-            "Polygon": "تحويل رسومات POLYGON إلى طبقة *-Polygon",
-            "Text-Point": "تحويل رسومات TEXT إلى طبقة *-Text-Point",
+            "Point3D": "تحويل رسومات POINT إلى طبقة *-Point3D (PointZ)",
+            "Line3D": "تحويل رسومات LINE إلى طبقة *-Line3D (LineZ)",
+            "Polygon3D": (
+                "تحويل رسومات POLYGON إلى طبقة *-Polygon3D (PolygonZ)"
+            ),
+            "TextPoint3D": (
+                "تحويل رسومات TEXT إلى طبقة *-TextPoint3D (TextPointZ)"
+            ),
             "TIN-PolygonZ": (
                 "تحويل رسومات TIN إلى طبقة *-TIN-PolygonZ (3D PolygonZ)"
             ),

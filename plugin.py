@@ -4,9 +4,9 @@
 """NCZ to GPKG: convert Netcad NCZ files to QGIS layers and GeoPackage files.
 
 Targets QGIS 4.x (Qt 6 / PyQt6). The plugin parses a .ncz drawing, infers the
-CRS when the file has none, and builds Point, Text-Point, Line, Polygon and
-TIN layers named after the file. The layers use categorized styles from the
-NCZ colours, the Text-Point layer shows labels, and the selected layers can
+CRS when the file has none, and builds Point3D, TextPoint3D, Line3D,
+Polygon3D and TIN layers named after the file. The layers use categorized styles from the
+NCZ colours, the TextPoint3D layer shows labels, and the selected layers can
 be written to a GeoPackage file with their styles inside the file.
 """
 
@@ -55,31 +55,34 @@ DEFAULT_COLOR = "#0e9f8e"
 CLOCKWISE_ROTATION = '- "rotation_degrees"'
 
 GEOMETRY_CATEGORY = {
-    "Point": "Point",
-    "LineString": "Line",
-    "Polygon": "Polygon",
+    "Point": "Point3D",
+    "LineString": "Line3D",
+    "Polygon": "Polygon3D",
 }
 # Layer names after the file stem, in creation and display order (top first).
 LAYER_CATEGORIES = (
-    "Point",
-    "Text-Point",
-    "Line",
-    "Polygon",
+    "Point3D",
+    "TextPoint3D",
+    "Line3D",
+    "Polygon3D",
     "TIN-Point",
     "TIN-PointZ",
     "TIN-PolygonZ",
 )
-# Layer geometry type and z flag for the UCGEN_MODEL layers.
-TIN_LAYER_TYPES = {
+# Layer geometry type and z flag for each layer category.
+LAYER_GEOMETRY_TYPES = {
+    "Point3D": ("PointZ", True),
+    "TextPoint3D": ("PointZ", True),
+    "Line3D": ("LineStringZ", True),
+    "Polygon3D": ("PolygonZ", True),
     "TIN-PolygonZ": ("PolygonZ", True),
     "TIN-PointZ": ("PointZ", True),
     "TIN-Point": ("Point", False),
 }
 TIN_LAYER_NAME = "UCGEN_MODEL"
-# Sheet-frame layers stay in the Polygon layer but start unchecked. TIN
-# triangles are no longer duplicated there; they live only in the dedicated
-# TIN layers, which render by default.
-UNCHECKED_POLYGON_LAYERS = {"PINDEX_1000", "CIZPEN"}
+# Sheet-frame layers and the UCGEN_MODEL triangles in the Polygon3D layer
+# start unchecked.
+UNCHECKED_POLYGON_LAYERS = {"PINDEX_1000", "CIZPEN", TIN_LAYER_NAME}
 
 _FALLBACK_CRS_GROUPS = (
     ("TUREF / TM", 5253, 6),
@@ -103,7 +106,7 @@ def _fallback_crs_labels():
 FALLBACK_CRS_LABELS = _fallback_crs_labels()
 
 
-def _make_fields(include_z=False):
+def _make_fields(include_z=False, include_z_text=False):
     fields = [
         QgsField("layer_name", QMetaType.Type.QString),
         QgsField("layer_code", QMetaType.Type.Int),
@@ -118,6 +121,8 @@ def _make_fields(include_z=False):
     ]
     if include_z:
         fields.append(QgsField("z", QMetaType.Type.Double))
+    if include_z_text:
+        fields.append(QgsField("Z", QMetaType.Type.QString))
     return fields
 
 
@@ -138,7 +143,7 @@ def _entity_symbol_number(entity):
 
 def _layer_category(entity, geometry_type):
     if entity.get("geometry_kind") == "Text":
-        return "Text-Point"
+        return "TextPoint3D"
     return GEOMETRY_CATEGORY[geometry_type]
 
 
@@ -186,10 +191,19 @@ def _to_qgs_geometry(geometry_type, coordinates, with_z=False):
             return QgsGeometry(QgsPoint(*coordinates))
         return QgsGeometry.fromPointXY(QgsPointXY(coordinates[0], coordinates[1]))
     if geometry_type == "LineString":
+        if with_z:
+            line = QgsLineString([
+                QgsPoint(point[0], point[1], point[2] if len(point) > 2 else 0)
+                for point in coordinates
+            ])
+            return QgsGeometry(line)
         return QgsGeometry.fromPolylineXY([QgsPointXY(x, y) for x, y in coordinates])
     ring = coordinates[0]
     if with_z:
-        line = QgsLineString([QgsPoint(*point) for point in ring])
+        line = QgsLineString([
+            QgsPoint(point[0], point[1], point[2] if len(point) > 2 else 0)
+            for point in ring
+        ])
         polygon = QgsPolygon()
         polygon.setExteriorRing(line)
         return QgsGeometry(polygon)
@@ -289,7 +303,9 @@ def _enable_name_labels(layer):
 def build_layers(parsed, epsg, stem, categories=None):
     """Create memory vector layers from a parse_ncz result.
 
-    Creates <stem>-Point, <stem>-Text-Point, <stem>-Line, <stem>-Polygon and,
+    Creates <stem>-Point3D (PointZ, with a Z attribute), <stem>-TextPoint3D
+    (PointZ, with a Z attribute), <stem>-Line3D (LineStringZ),
+    <stem>-Polygon3D (PolygonZ, with the UCGEN_MODEL triangles unchecked) and,
     for UCGEN_MODEL features, <stem>-TIN-Point (unique vertices as 2D points
     with a z attribute), <stem>-TIN-PointZ (unique vertices as PointZ) and
     <stem>-TIN-PolygonZ (triangle polygons with z) layers for the categories
@@ -303,14 +319,15 @@ def build_layers(parsed, epsg, stem, categories=None):
         layer_code = entity.get("layer_code") or 0
         if drop_frame and layer_code == 0:
             continue
-        # UCGEN_MODEL features are handled by the dedicated TIN layers, so
-        # they must not also be duplicated in the Point/Polygon layers.
-        if _is_tin_entity(entity):
-            continue
-        geom = entity_geometry(entity)
+        is_tin = _is_tin_entity(entity)
+        geom = entity_geometry(entity, keep_z=True)
         if geom is None:
             continue
         geometry_type, coordinates = geom
+        # UCGEN_MODEL triangles also go to the Polygon3D layer (unchecked).
+        # Other UCGEN_MODEL shapes live only in the dedicated TIN layers.
+        if is_tin and geometry_type != "Polygon":
+            continue
         category = _layer_category(entity, geometry_type)
         buckets.setdefault(category, []).append((entity, geometry_type, coordinates))
     tin_polygons, tin_vertices = _collect_tin_shapes(entities, drop_frame)
@@ -342,15 +359,18 @@ def build_layers(parsed, epsg, stem, categories=None):
         used_names.add(title)
 
         geometry_type = items[0][1]
-        layer_geometry, with_z = TIN_LAYER_TYPES.get(
-            category, (geometry_type, False)
+        layer_geometry, with_z = LAYER_GEOMETRY_TYPES.get(
+            category, (geometry_type, True)
         )
         add_z_attribute = category == "TIN-Point"
+        add_z_text = category in ("Point3D", "TextPoint3D")
         layer = QgsVectorLayer(f"{layer_geometry}?crs=EPSG:{epsg}", title, "memory")
         if not layer.isValid():
             continue
         provider = layer.dataProvider()
-        provider.addAttributes(_make_fields(include_z=add_z_attribute))
+        provider.addAttributes(
+            _make_fields(include_z=add_z_attribute, include_z_text=add_z_text)
+        )
         layer.updateFields()
         fields = layer.fields()
 
@@ -389,17 +409,17 @@ def build_layers(parsed, epsg, stem, categories=None):
             ]
             if add_z_attribute:
                 attributes.append(float(coordinates[2]))
+            if add_z_text:
+                attributes.append(f"{float(coordinates[2]):.2f}")
             feature.setAttributes(attributes)
             features.append(feature)
         if not features:
             continue
         provider.addFeatures(features)
         layer.updateExtents()
-        is_text = category == "Text-Point"
-        # Only the mixed Polygon layer carries sheet frames and reference
-        # triangles that start hidden; dedicated TIN layers render by default.
+        is_text = category == "TextPoint3D"
         _apply_categorized_style(
-            layer, geometry_type, styles, is_text, category == "Polygon"
+            layer, geometry_type, styles, is_text, category == "Polygon3D"
         )
         if is_text:
             _enable_name_labels(layer)
